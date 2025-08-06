@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Playground</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        /* Header animation */
+        @keyframes titleColorShift {
+            0% { color: var(--primary); }
+            25% { color: var(--secondary); }
+            50% { color: var(--accent); }
+            75% { color: var(--secondary); }
+            100% { color: var(--primary); }
+        }
+        
+        /* Bouncing ball animation */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+        
+        /* Rotating gear animation */
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Pulse animation */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        /* Button hover effect */
+        .btn-animate {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-animate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Canvas styling */
+        #particle-canvas {
+            background-color: var(--dark);
+            border-radius: 0.5rem;
+        }
+        
+        /* Animation sections */
+        .animation-section {
+            transition: all 0.5s ease;
+        }
+        
+        .animation-section:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* SVG path animation */
+        .svg-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 5s linear forwards, colorChange 8s linear infinite;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        
+        @keyframes colorChange {
+            0% { stroke: #6366f1; }
+            33% { stroke: #8b5cf6; }
+            66% { stroke: #ec4899; }
+            100% { stroke: #6366f1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header with animated title -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 animation-title" style="animation: titleColorShift 8s infinite">
+                Animation Playground
+            </h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Explore different web animation techniques with these interactive examples.
+            </p>
+        </header>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- CSS Keyframe Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">CSS Keyframes</h2>
+                <div class="flex justify-center items-center h-64">
+                    <div class="w-16 h-16 rounded-full bg-indigo-500 shadow-lg animate-bounce" style="animation: bounce 2s infinite"></div>
+                </div>
+                <div class="mt-4 flex space-x-4">
+                    <div class="w-12 h-12 bg-purple-500 rounded-full" style="animation: pulse 2s infinite"></div>
+                    <div class="w-12 h-12 bg-pink-500 rounded-lg" style="animation: rotate 4s linear infinite"></div>
+                    <div class="w-12 h-12 bg-indigo-500 rounded-full" style="animation: bounce 1.5s infinite 0.5s"></div>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    Pure CSS animations using @keyframes for bounce, pulse, and rotation effects.
+                </p>
+            </div>
+            
+            <!-- SVG Path Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">SVG Path Animation</h2>
+                <div class="flex justify-center items-center h-64">
+                    <svg width="200" height="200" viewBox="0 0 200 200">
+                        <path class="svg-path" fill="none" stroke-width="4" 
+                              d="M20,100 Q50,20 80,100 T140,100 T200,100" />
+                    </svg>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    SVG path animation using stroke-dashoffset to create drawing effects.
+                </p>
+            </div>
+            
+            <!-- JavaScript Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">JavaScript Animation</h2>
+                <div class="flex justify-center items-center h-64 relative">
+                    <div id="js-animation" class="w-16 h-16 bg-green-500 rounded-full absolute"></div>
+                </div>
+                <div class="mt-4 flex justify-center space-x-4">
+                    <button id="start-js" class="btn-animate px-4 py-2 bg-green-500 text-white rounded-md">
+                        Start
+                    </button>
+                    <button id="stop-js" class="btn-animate px-4 py-2 bg-red-500 text-white rounded-md">
+                        Stop
+                    </button>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    JavaScript-powered animation using requestAnimationFrame.
+                </p>
+            </div>
+            
+            <!-- Canvas Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Canvas Particles</h2>
+                <canvas id="particle-canvas" class="w-full h-64"></canvas>
+                <div class="mt-4 flex justify-center space-x-4">
+                    <button id="add-particles" class="btn-animate px-4 py-2 bg-blue-500 text-white rounded-md">
+                        Add More
+                    </button>
+                    <button id="clear-particles" class="btn-animate px-4 py-2 bg-gray-500 text-white rounded-md">
+                        Clear
+                    </button>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    Interactive particle system rendered on HTML5 Canvas.
+                </p>
+            </div>
+            
+            <!-- Scroll Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md md:col-span-2">
+                <h2 class="text-2xl font-semibold mb-4">Scroll Animation</h2>
+                <div class="h-64 overflow-y-scroll border border-gray-200 p-4" id="scroll-container">
+                    <div class="h-96 space-y-4">
+                        <div class="scroll-item opacity-0 transform translate-x-12 transition-all duration-500 bg-blue-100 p-4 rounded-lg">
+                            Scroll down to see items animate in...
+                        </div>
+                        <div class="scroll-item opacity-0 transform translate-x-12 transition-all duration-500 bg-purple-100 p-4 rounded-lg">
+                            Each item will fade in as you scroll
+                        </div>
+                        <div class="scroll-item opacity-0 transform translate-x-12 transition-all duration-500 bg-pink-100 p-4 rounded-lg">
+                            Smooth animations triggered by scroll position
+                        </div>
+                        <div class="scroll-item opacity-0 transform translate-x-12 transition-all duration-500 bg-green-100 p-4 rounded-lg">
+                            Easy to implement with Intersection Observer
+                        </div>
+                        <div class="scroll-item opacity-0 transform translate-x-12 transition-all duration-500 bg-yellow-100 p-4 rounded-lg">
+                            Try scrolling back up too!
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    Scroll-triggered animations using Intersection Observer API.
+                </p>
+            </div>
+            
+            <!-- Interactive Animation -->
+            <div class="animation-section bg-white p-6 rounded-xl shadow-md md:col-span-2">
+                <h2 class="text-2xl font-semibold mb-4">Interactive Animation</h2>
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1">
+                        <div class="interactive-box w-full h-64 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-xl relative overflow-hidden">
+                            <div id="follow-element" class="absolute w-12 h-12 bg-white rounded-full shadow-lg transform -translate-x-6 -translate-y-6"></div>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-xl font-medium mb-2">Mouse Interactions</h3>
+                        <p class="mb-4 text-gray-600">
+                            Move your mouse over the colored area to see the circle follow your cursor.
+                            The animation uses mouse events with smoothing for a natural feel.
+                        </p>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 mr-2 bg-indigo-500 rounded-full"></div>
+                                <span>Mouse position tracking</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 mr-2 bg-purple-500 rounded-full"></div>
+                                <span>Velocity-based smoothing</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 mr-2 bg-pink-500 rounded-full"></div>
+                                <span>Boundary detection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Animation Control
+        const jsAnimation = document.getElementById('js-animation');
+        const startJsBtn = document.getElementById('start-js');
+        const stopJsBtn = document.getElementById('stop-js');
+        
+        let jsAnimId;
+        let angle = 0;
+        const radius = 80;
+        
+        function animateWithJS() {
+            angle += 0.05;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            
+            jsAnimation.style.transform = `translate(${x}px, ${y}px)`;
+            jsAnimId = requestAnimationFrame(animateWithJS);
+        }
+        
+        startJsBtn.addEventListener('click', () => {
+            if (!jsAnimId) {
+                animateWithJS();
+            }
+        });
+        
+        stopJsBtn.addEventListener('click', () => {
+            cancelAnimationFrame(jsAnimId);
+            jsAnimId = null;
+        });
+        
+        // Canvas Particle System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        const addParticlesBtn = document.getElementById('add-particles');
+        const clearParticlesBtn = document.getElementById('clear-particles');
+        
+        // Set canvas size to match display size
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        let particles = [];
+        const colors = ['#6366f1', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'];
+        
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 5 + 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.alpha = Math.random() * 0.6 + 0.4;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        function initParticles(count) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let particle of particles) {
+                particle.update();
+                particle.draw();
+            }
+            
+            requestAnimationFrame(animateParticles);
+        }
+        
+        initParticles(30);
+        animateParticles();
+        
+        addParticlesBtn.addEventListener('click', () => {
+            initParticles(10);
+        });
+        
+        clearParticlesBtn.addEventListener('click', () => {
+            particles = [];
+        });
+        
+        // Scroll Animation
+        const scrollContainer = document.getElementById('scroll-container');
+        const scrollItems = document.querySelectorAll('.scroll-item');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.remove('opacity-0', 'translate-x-12');
+                } else {
+                    entry.target.classList.add('opacity-0', 'translate-x-12');
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+        
+        scrollItems.forEach(item => {
+            observer.observe(item);
+        });
+        
+        // Interactive Mouse Animation
+        const interactiveBox = document.querySelector('.interactive-box');
+        const followElement = document.getElementById('follow-element');
+        
+        let mouseX = 0;
+        let mouseY = 0;
+        let elemX = 0;
+        let elemY = 0;
+        
+        interactiveBox.addEventListener('mousemove', (e) => {
+            const rect = interactiveBox.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+        
+        function followMouse() {
+            // Calculate distance between mouse and element
+            const dx = mouseX - elemX;
+            const dy = mouseY - elemY;
+            
+            // Smooth movement with easing
+            elemX += dx * 0.1;
+            elemY += dy * 0.1;
+            
+            // Update element position
+            followElement.style.transform = `translate(${elemX - 24}px, ${elemY - 24}px)`;
+            
+            requestAnimationFrame(followMouse);
+        }
+        
+        followMouse();
+    </script>
+</body>
+</html>
+
